@@ -284,7 +284,6 @@ export default function Layout({ children }) {
       <div className="z-hoofd">
         {/* De strook en de balk plakken samen bovenaan */}
         <div className="z-topblok">
-        <GenebosFmBanner />
         <header className="z-topbalk">
           <div className="z-kruimel">
             <span>ZVK Genebos</span>
@@ -295,6 +294,7 @@ export default function Layout({ children }) {
             <SeizoenKiezer />
           </div>
         </header>
+        <GenebosFmBanner />
         </div>
         <MatchdayBanner />
         <ArchiefBanner />

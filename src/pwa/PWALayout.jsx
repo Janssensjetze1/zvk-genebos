@@ -218,7 +218,6 @@ export default function PWALayout({ children }) {
 
       {/* De strook en de balk plakken samen bovenaan */}
       <div className="z-app-top">
-      <GenebosFmBanner />
       <header className="z-app-balk">
         {/* Links: profielfoto, rechtstreeks naar je instellingen */}
         <button
@@ -272,6 +271,7 @@ export default function PWALayout({ children }) {
           </button>
         ) : <div style={{ width: 34 }} />}
       </header>
+      <GenebosFmBanner />
       </div>
 
       <MeerMenu open={meerOpen} onClose={() => setMeerOpen(false)} isAdmin={isAdmin} onNieuweWedstrijd={() => setNieuweWedstrijd(true)} />

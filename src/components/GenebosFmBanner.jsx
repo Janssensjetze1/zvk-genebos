@@ -1,4 +1,4 @@
-// Strook helemaal bovenaan elk scherm (app en desktop), boven de balk: stem op
+// Strook net onder de balk van elk scherm (app en desktop): stem op
 // de GenebosFM Top 50. Blijft staan als je scrollt. De knop opent het
 // Google-formulier in een nieuw venster. Stijlen: .z-fm-* in ui/ui.css.
 

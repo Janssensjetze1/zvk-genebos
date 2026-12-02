@@ -2145,10 +2145,10 @@ html:has(.z-auth) body { background: #0c1a3d; overscroll-behavior-y: none; }
 }
 
 /* ─── GenebosFM-banner ──────────────────────────────────────────────────────
-   Smalle strook over de volle breedte, helemaal bovenaan boven de balk. Plakt
-   samen met de balk bovenaan. Zie src/components/GenebosFmBanner.jsx. */
+   Smalle strook over de volle breedte, net onder de balk. Plakt samen met de
+   balk bovenaan. Zie src/components/GenebosFmBanner.jsx. */
 .z-app-top, .z-topblok { position: sticky; top: 0; z-index: 50; }
-.z-app-top .z-app-balk, .z-topblok .z-topbalk { position: relative; }
+.z-app-top .z-app-balk, .z-topblok .z-topbalk { position: relative; z-index: 1; }
 .z-fm {
   display: flex;
   align-items: center;
@@ -2180,8 +2180,7 @@ html:has(.z-auth) body { background: #0c1a3d; overscroll-behavior-y: none; }
 }
 .z-fm-knop:hover { background: #0284c7; }
 .z-fm-knop:active { transform: scale(0.97); }
-/* In de app: de strook schuift onder de statusbalk van de telefoon door, de
-   balk eronder heeft die ruimte dan niet meer nodig */
-.z-app-top .z-fm { padding-top: calc(4px + env(safe-area-inset-top)); }
-.z-app-top .z-app-balk { padding-top: 0; height: 56px; }
+/* In de app steekt het clublogo 16px onder de balk uit: de strook begint pas
+   daaronder, zodat het logo niets bedekt */
+.z-app-top .z-fm { padding-top: 18px; }
 @media (min-width: 768px) { .z-fm { padding: 4px 40px; } }
