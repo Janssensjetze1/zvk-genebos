@@ -7,6 +7,7 @@ import { AnnouncementPopup } from './AnnouncementPopup'
 import { Avatar, Icoon } from '../ui'
 import { useThema } from '../lib/thema'
 import { useShopOpen } from '../hooks/useShopOpen'
+import GenebosFmBanner from './GenebosFmBanner'
 
 const NAV = [
   { label: 'Overzicht', path: '/', icoon: 'home' },
@@ -281,6 +282,9 @@ export default function Layout({ children }) {
     <div className="z-shell">
       <Zijbalk />
       <div className="z-hoofd">
+        {/* De strook en de balk plakken samen bovenaan */}
+        <div className="z-topblok">
+        <GenebosFmBanner />
         <header className="z-topbalk">
           <div className="z-kruimel">
             <span>ZVK Genebos</span>
@@ -291,6 +295,7 @@ export default function Layout({ children }) {
             <SeizoenKiezer />
           </div>
         </header>
+        </div>
         <MatchdayBanner />
         <ArchiefBanner />
         <main className="z-inhoud">

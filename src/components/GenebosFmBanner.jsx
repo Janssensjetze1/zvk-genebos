@@ -1,6 +1,6 @@
-// Kleine banner bovenaan het startscherm (app en desktop): stem op de
-// GenebosFM Top 50. De knop opent het Google-formulier in een nieuw venster.
-// Stijlen: .z-fm-* in ui/ui.css.
+// Strook helemaal bovenaan elk scherm (app en desktop), boven de balk: stem op
+// de GenebosFM Top 50. Blijft staan als je scrollt. De knop opent het
+// Google-formulier in een nieuw venster. Stijlen: .z-fm-* in ui/ui.css.
 
 const STEMLINK = 'https://docs.google.com/forms/d/e/1FAIpQLScm3Q3QZfheI0qGzuCFKaTKjlr7JhQajRUJBCT5qTwyF8gbjQ/viewform'
 

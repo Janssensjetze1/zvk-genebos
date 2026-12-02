@@ -2145,36 +2145,43 @@ html:has(.z-auth) body { background: #0c1a3d; overscroll-behavior-y: none; }
 }
 
 /* ─── GenebosFM-banner ──────────────────────────────────────────────────────
-   Subtiel strookje bovenaan het startscherm, in het lichtblauw van het logo.
-   Zie src/components/GenebosFmBanner.jsx. */
+   Smalle strook over de volle breedte, helemaal bovenaan boven de balk. Plakt
+   samen met de balk bovenaan. Zie src/components/GenebosFmBanner.jsx. */
+.z-app-top, .z-topblok { position: sticky; top: 0; z-index: 50; }
+.z-app-top .z-app-balk, .z-topblok .z-topbalk { position: relative; }
 .z-fm {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 10px 8px 12px;
-  border-radius: 14px;
-  border: 1px solid rgba(34, 181, 245, 0.35);
-  background: linear-gradient(100deg, rgba(34, 181, 245, 0.14) 0%, rgba(34, 181, 245, 0.04) 100%), var(--z-kaart);
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 12px;
+  background: linear-gradient(90deg, #d9f2ff 0%, #eef9ff 100%);
+  border-bottom: 1px solid rgba(14, 165, 233, 0.3);
 }
-.z-fm-logo { flex-shrink: 0; width: 64px; height: auto; display: block; }
-.z-fm-tekst { flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--z-tekst); }
-.z-fm-tekst strong { font-weight: 800; color: #0a8fd0; }
+:root[data-thema="donker"] .z-fm { background: linear-gradient(90deg, #0b2a44 0%, #0d1c33 100%); border-bottom-color: rgba(56, 189, 248, 0.25); }
+.z-fm-logo { flex-shrink: 0; width: 52px; height: auto; display: block; }
+.z-fm-tekst { flex: 1; min-width: 0; margin: 0; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--z-tekst); }
+.z-fm-tekst strong { font-weight: 800; color: #0a8fd0; white-space: nowrap; }
 :root[data-thema="donker"] .z-fm-tekst strong { color: #38bdf8; }
 .z-fm-knop {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  height: 34px;
-  padding: 0 14px;
+  height: 30px;
+  padding: 0 12px;
   border-radius: 99px;
   background: #0ea5e9;
   color: white;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35);
   transition: background 0.15s ease, transform 0.15s ease;
 }
 .z-fm-knop:hover { background: #0284c7; }
 .z-fm-knop:active { transform: scale(0.97); }
+/* In de app: de strook schuift onder de statusbalk van de telefoon door, de
+   balk eronder heeft die ruimte dan niet meer nodig */
+.z-app-top .z-fm { padding-top: calc(4px + env(safe-area-inset-top)); }
+.z-app-top .z-app-balk { padding-top: 0; height: 56px; }
+@media (min-width: 768px) { .z-fm { padding: 4px 40px; } }

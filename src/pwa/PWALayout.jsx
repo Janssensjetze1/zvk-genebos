@@ -6,6 +6,7 @@ import PWASplashScreen from './PWASplashScreen'
 import WedstrijdFormulier from '../components/WedstrijdFormulier'
 import { Avatar, Icoon } from '../ui'
 import { useShopOpen } from '../hooks/useShopOpen'
+import GenebosFmBanner from '../components/GenebosFmBanner'
 
 const TABS = [
   { path: '/app', label: 'Wedstrijden', icoon: 'kalender' },
@@ -215,6 +216,9 @@ export default function PWALayout({ children }) {
     <div className="z-app">
       {!splashKlaar && <PWASplashScreen onKlaar={() => { sessionStorage.setItem('splash_done', '1'); setSplashKlaar(true) }} />}
 
+      {/* De strook en de balk plakken samen bovenaan */}
+      <div className="z-app-top">
+      <GenebosFmBanner />
       <header className="z-app-balk">
         {/* Links: profielfoto, rechtstreeks naar je instellingen */}
         <button
@@ -268,6 +272,7 @@ export default function PWALayout({ children }) {
           </button>
         ) : <div style={{ width: 34 }} />}
       </header>
+      </div>
 
       <MeerMenu open={meerOpen} onClose={() => setMeerOpen(false)} isAdmin={isAdmin} onNieuweWedstrijd={() => setNieuweWedstrijd(true)} />
       {nieuweWedstrijd && (

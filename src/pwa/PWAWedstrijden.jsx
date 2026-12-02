@@ -11,7 +11,6 @@ import VolgendeWedstrijdKaart from '../components/VolgendeWedstrijdKaart'
 import Reacties from '../components/Reacties'
 import WedstrijdFormulier from '../components/WedstrijdFormulier'
 import PWAOverzicht from './PWAOverzicht'
-import GenebosFmBanner from '../components/GenebosFmBanner'
 import { AppPagina, Knop, Laden, LegeStaat } from '../ui'
 
 const TABS = [['overzicht', 'Overzicht'], ['aankomend', 'Aankomend'], ['gespeeld', 'Gespeeld']]
@@ -73,7 +72,6 @@ export default function PWAWedstrijden() {
       {formulierOpen && (
         <WedstrijdFormulier onSluiten={() => setFormulierOpen(false)} onOpgeslagen={fetchWedstrijden} />
       )}
-      <GenebosFmBanner />
       <div className="z-segment z-segment-vol" role="group">
         {TABS.map(([id, label]) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>

@@ -8,7 +8,6 @@ import Ranglijst from '../components/Ranglijst'
 import VolgendeWedstrijdKaart from '../components/VolgendeWedstrijdKaart'
 import VorigeWedstrijdKaart from '../components/VorigeWedstrijdKaart'
 import FanshopBlok from '../components/FanshopBlok'
-import GenebosFmBanner from '../components/GenebosFmBanner'
 import { hoofdletter, LegeStaat, PaginaKop, Sectie, Stat } from '../ui'
 
 export default function Dashboard() {
@@ -128,7 +127,6 @@ export default function Dashboard() {
 
   return (
     <>
-      <div style={{ marginBottom: '20px' }}><GenebosFmBanner /></div>
       <PaginaKop
         bovenlabel={`Seizoen ${seizoen.name}`}
         titel={`Goeiedag${voornaam ? `, ${voornaam}` : ''}`}
