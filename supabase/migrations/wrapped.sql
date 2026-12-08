@@ -63,6 +63,17 @@ begin
   ),
   zvk_goals as (
     select g.* from goals g join zvk on zvk.id = g.match_id
+  ),
+  -- Reeksen: opeenvolgende dagen in de app (eilanden van dag - volgnummer)
+  reeksen as (
+    select user_id, count(*) lengte
+    from (select user_id, dag, dag - (row_number() over (partition by user_id order by dag))::int groep from app_bezoeken) d
+    group by user_id, groep
+  ),
+  -- Komen kijken: opgave "kijken" voor een wedstrijd die al gespeeld is
+  gekeken as (
+    select a.user_id from match_availability a join matches m on m.id = a.match_id
+    where a.status = 'kijken' and m.date < current_date
   )
   select jsonb_build_object(
     'start', (select min(created_at) from auth.users),
@@ -110,6 +121,10 @@ begin
       order by pr.home_score + pr.away_score desc, abs(pr.home_score - pr.away_score) desc
       limit 1),
     'opgaves', (select count(*) from match_availability),
+    'supporters', jsonb_build_object(
+      'keer', (select count(*) from gekeken),
+      'mensen', (select count(distinct user_id) from gekeken)),
+    'reeks_record', (select coalesce(max(lengte), 0) from reeksen),
     'quote', (
       select jsonb_build_object('tekst', tekst, 'auteur', auteur)
       from quotes where actief order by random() limit 1),
@@ -129,6 +144,8 @@ begin
       'spelers_prono', (select count(*) from prono),
       'opgaves', (select count(*) from match_availability where user_id = ik),
       'mee', (select count(*) from match_availability where user_id = ik and status = 'mee'),
+      'kijken', (select count(*) from gekeken where user_id = ik),
+      'reeks', (select coalesce(max(lengte), 0) from reeksen where user_id = ik),
       'reacties', (select count(*) from match_reactions where user_id = ik),
       'mvp_gestemd', (select count(*) from mvp_stemmen where user_id = ik),
       'speler', mijn_speler is not null,

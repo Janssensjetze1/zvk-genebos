@@ -22,8 +22,10 @@ function maanden(start) {
   return Math.max(1, (nu.getFullYear() - s.getFullYear()) * 12 + nu.getMonth() - s.getMonth())
 }
 
-const dagTekst = iso => new Date(`${iso}T00:00:00`)
-  .toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })
+const dagTekst = iso => {
+  const t = new Date(`${iso}T00:00:00`).toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
 
 const voornaam = naam => (naam ?? '').split(' ')[0]
 
@@ -122,7 +124,31 @@ export function slidesVoor(c, { onSluit }) {
     ),
   })
 
-  // 6. Pronostiek
+  // 6. Supporters: wie kwam kijken, en een dikke merci
+  const sup = c.supporters ?? {}
+  if (sup.keer > 0) slides.push({
+    id: 'supporters', thema: 'oranje', duur: DUUR + 1000,
+    inhoud: (
+      <div className="z-wr-midden">
+        <Regen tekens={['📣', '💙', '🧣', '👏']} aantal={16} />
+        <p className="z-wr-klein"><Woorden tekst="Op de tribune" /></p>
+        <div className="z-wr-groot"><Teller tot={sup.keer} /></div>
+        <Later na={800}><p className="z-wr-tekst">keer kwam er iemand supporteren, door <b>{sup.mensen}</b> verschillende supporters 📣</p></Later>
+        {ik.kijken > 0 && (
+          <Later na={1700} soort="pop" className="z-wr-kaartje">
+            <span className="z-wr-kaartje-label">Jij op de tribune</span>
+            <b>{ik.kijken} {ik.kijken === 1 ? 'wedstrijd' : 'wedstrijden'}</b>
+            <span>kwam je ons aanmoedigen 👏</span>
+          </Later>
+        )}
+        <Later na={ik.kijken > 0 ? 2600 : 1800}>
+          <p className="z-wr-tekst"><b>Merci voor jullie support!</b> Met jullie langs de lijn spelen we net dat tikje beter 💙</p>
+        </Later>
+      </div>
+    ),
+  })
+
+  // 7. Pronostiek
   if (c.voorspellingen > 0) slides.push({
     id: 'prono', thema: 'paars', duur: DUUR + 1000,
     inhoud: (
@@ -148,12 +174,12 @@ export function slidesVoor(c, { onSluit }) {
     ),
   })
 
-  // 7. Jij
+  // 8. Jij
   const tegels = [
     { label: 'keer de app geopend', n: ik.bezoeken, rang: ik.bezoeken ? `#${ik.rang_bezoeken} van ${ik.leden_met_bezoek}` : null },
     { label: 'pronostiekpunten', n: ik.punten, rang: ik.voorspellingen ? `#${ik.rang_punten} van ${ik.spelers_prono}` : null },
     ik.speler && ik.matchen > 0 && { label: 'wedstrijden gespeeld', n: ik.matchen },
-    ik.speler && (ik.goals > 0 || ik.assists > 0) && { label: `goals · ${ik.assists} assists`, n: ik.goals },
+    ik.speler && (ik.goals > 0 || ik.assists > 0) && { label: `${ik.goals === 1 ? 'goal' : 'goals'} · ${ik.assists} ${ik.assists === 1 ? 'assist' : 'assists'}`, n: ik.goals },
     ik.speler && ik.mvp_gekregen > 0 && { label: 'MVP-stemmen gekregen', n: ik.mvp_gekregen },
     { label: 'keer opgegeven', n: ik.opgaves },
     { label: 'emoji-reacties', n: ik.reacties },
@@ -175,14 +201,21 @@ export function slidesVoor(c, { onSluit }) {
             </Later>
           ))}
         </div>
+        {ik.reeks > 1 && (
+          <Later na={2100} soort="pop" className="z-wr-kaartje z-wr-reeks">
+            <span className="z-wr-kaartje-label">Je langste reeks</span>
+            <b>🔥 {ik.reeks} dagen na elkaar</b>
+            <span>{ik.reeks >= c.reeks_record ? 'Dat is het clubrecord! 🏆' : `Het clubrecord staat op ${c.reeks_record} dagen`}</span>
+          </Later>
+        )}
         {topProcent != null && topProcent <= 50 && (
-          <Later na={2400}><p className="z-wr-tekst">Je hoort bij de <b>trouwste {topProcent}%</b> van de app 🫶</p></Later>
+          <Later na={2700}><p className="z-wr-tekst">Je hoort bij de <b>trouwste {topProcent}%</b> van de app 🫶</p></Later>
         )}
       </div>
     ),
   })
 
-  // 8. Quote
+  // 9. Quote
   if (c.quote) slides.push({
     id: 'quote', thema: 'navy', duur: DUUR + 1500,
     inhoud: (
@@ -195,7 +228,7 @@ export function slidesVoor(c, { onSluit }) {
     ),
   })
 
-  // 9. Wordt vervolgd: aan het einde van het seizoen komt er een nieuwe
+  // 10. Wordt vervolgd: aan het einde van het seizoen komt er een nieuwe
   slides.push({
     id: 'vervolg', thema: 'regenboog', duur: DUUR + 500,
     inhoud: (
@@ -210,7 +243,7 @@ export function slidesVoor(c, { onSluit }) {
     ),
   })
 
-  // 10. Feedback
+  // 11. Feedback
   slides.push({
     id: 'feedback', thema: 'blauw', duur: null,
     inhoud: <FeedbackSlide onSluit={onSluit} />,
