@@ -10,6 +10,7 @@ import TabGebruik from './tabs/TabGebruik'
 import TabDatabase from './tabs/TabDatabase'
 import TabFanshop from './tabs/TabFanshop'
 import TabBeker from './tabs/TabBeker'
+import TabMvp from './tabs/TabMvp'
 
 // Rendert één onderdeel van het beheer; de lijst staat in ./onderdelenLijst.js
 
@@ -23,6 +24,7 @@ export function OnderdeelInhoud({ id, tellers }) {
     case 'meldingen': return <TabMeldingen />
     case 'quotes': return <TabQuotes />
     case 'gebruik': return <TabGebruik />
+    case 'mvp': return <TabMvp />
     case 'database': return <TabDatabase />
     case 'beker': return <TabBeker />
     case 'fanshop': return <TabFanshop onGewijzigd={tellers?.herlaad} />

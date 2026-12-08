@@ -13,6 +13,7 @@ export const ONDERDELEN = [
   { id: 'meldingen',   label: 'Meldingen',   icon: 'bel',        groep: 'Communicatie', uitleg: 'Popups en pushmeldingen' },
   { id: 'quotes',      label: 'Quotes',      icon: 'citaat',     groep: 'Communicatie', uitleg: 'Quotes op het startscherm' },
   { id: 'feedback',    label: 'Feedback',    icon: 'inbox',      groep: 'Communicatie', uitleg: 'Berichten van de leden', teller: 'ongelezenFeedback', tellerKleur: 'var(--z-paars)' },
+  { id: 'mvp',         label: 'MVP-stemmen', icon: 'ster',       groep: 'Inzicht',      uitleg: 'Wie stemde op wie, en opvallende cijfers' },
   { id: 'gebruik',     label: 'Gebruik',     icon: 'klassement', groep: 'Inzicht',      uitleg: 'Wie gebruikt de app en hoe' },
   { id: 'database',    label: 'Database',    icon: 'archief',    groep: 'Inzicht',      uitleg: 'Schema van alle tabellen' },
 ]

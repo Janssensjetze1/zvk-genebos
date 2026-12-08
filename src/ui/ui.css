@@ -696,7 +696,7 @@ html:has(.z-auth) body { background: #0c1a3d; overscroll-behavior-y: none; }
 
 .z-app-inhoud {
   flex: 1;
-  padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  padding-bottom: 100px;
 }
 
 .z-app-pagina {
@@ -722,7 +722,9 @@ html:has(.z-auth) body { background: #0c1a3d; overscroll-behavior-y: none; }
   bottom: 0;
   z-index: 60;
   display: flex;
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  /* Bewust zonder safe-area-inset-bottom: zo staat de balk even laag als
+     voor viewport-fit=cover (nodig voor de blauwe statusbalk bovenaan) */
+  padding: 6px 4px 6px;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: saturate(180%) blur(16px);
   -webkit-backdrop-filter: saturate(180%) blur(16px);
@@ -942,7 +944,7 @@ html:has(.z-auth) body { background: #0c1a3d; overscroll-behavior-y: none; }
 .z-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  bottom: 84px;
   z-index: 1100;
   transform: translateX(-50%);
   display: flex;
@@ -2185,3 +2187,12 @@ html:has(.z-auth) body { background: #0c1a3d; overscroll-behavior-y: none; }
    daaronder, zodat het logo niets bedekt */
 .z-app-top .z-fm { padding-top: 18px; }
 @media (min-width: 768px) { .z-fm { padding: 4px 40px; } }
+
+/* Beheer: MVP-stemmen, wie stemde op wie */
+.z-mvp-stemmer {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  padding: 2px 10px 2px 2px; border-radius: 99px;
+  background: var(--z-vlak); border: 1px solid var(--z-lijn-zacht);
+  font-size: 12px; font-weight: 600; color: var(--z-tekst-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}

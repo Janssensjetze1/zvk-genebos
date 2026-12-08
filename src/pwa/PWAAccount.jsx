@@ -357,7 +357,7 @@ export default function PWAAccount() {
       {/* ── Sticky save bar ── */}
       {isDirty && (
         <div style={{
-          position: 'fixed', bottom: 'calc(env(safe-area-inset-bottom) + 96px)', left: '16px', right: '16px', zIndex: 100,
+          position: 'fixed', bottom: '96px', left: '16px', right: '16px', zIndex: 100,
           background: 'var(--z-donker)', borderRadius: '18px',
           padding: '13px 16px', display: 'flex', alignItems: 'center', gap: '14px',
           boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
