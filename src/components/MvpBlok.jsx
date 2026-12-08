@@ -5,7 +5,8 @@ import { mvpSluitOp, mvpStatus } from '../hooks/useMvp'
 import { Avatar, Icoon } from '../ui'
 
 // MVP op de wedstrijdpagina. Zolang de stemming open is: tik een speler aan om
-// te stemmen (nog eens tikken trekt je stem in). Daarna: de MVP in het goud.
+// te stemmen (nog eens tikken trekt je stem in). Enkel wie erbij was (mee,
+// kijken of op het wedstrijdblad) mag stemmen. Daarna: de MVP in het goud.
 // De regels bewaakt de database, zie supabase/migrations/mvp.sql.
 // Stijlen: .z-mvp-* in ui/ui.css.
 
@@ -27,6 +28,7 @@ function Stemming({ w }) {
   const { user, profile } = useAuth()
   const [mijnStem, setMijnStem] = useState(undefined) // undefined = laden, null = nog niet gestemd
   const [aantal, setAantal] = useState(0)
+  const [mag, setMag] = useState(true) // enkel wie erbij was (mee, kijken of op het blad)
   const [bezig, setBezig] = useState(false)
   const [fout, setFout] = useState('')
   const [nu] = useState(() => Date.now())
@@ -37,10 +39,13 @@ function Stemming({ w }) {
     Promise.all([
       supabase.from('mvp_stemmen').select('player_id').eq('match_id', w.id).eq('user_id', user.id).maybeSingle(),
       supabase.from('mvp_tellers').select('stemmen').eq('match_id', w.id).maybeSingle(),
-    ]).then(([stem, teller]) => {
+      supabase.rpc('mvp_mag_stemmen', { p_match_id: w.id }),
+    ]).then(([stem, teller, magStemmen]) => {
       if (!actief) return
       setMijnStem(stem.data?.player_id ?? null)
       setAantal(teller.data?.stemmen ?? 0)
+      // Lukt de controle niet, dan beslist de database bij het stemmen
+      setMag(magStemmen.error ? true : magStemmen.data !== false)
     })
     return () => { actief = false }
   }, [w.id, user])
@@ -62,7 +67,7 @@ function Stemming({ w }) {
 
     if (error) {
       setMijnStem(vorige)
-      setFout(error.message?.includes('jezelf') || error.message?.includes('meespeelde') || error.message?.includes('niet open')
+      setFout(error.message?.includes('jezelf') || error.message?.includes('meespeelde') || error.message?.includes('niet open') || error.message?.includes('erbij was')
         ? error.message
         : 'Stemmen lukte niet. Probeer het straks nog eens.')
     } else if (intrekken) {
@@ -82,7 +87,7 @@ function Stemming({ w }) {
         <span className="z-mvp-kroon"><Icoon naam="kroon" grootte={18} dikte={2.2} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2>Wie was de MVP?</h2>
-          <p>{mijnStem ? 'Je stemde. Tik een andere speler aan om te wisselen.' : 'Tik de beste speler van de match aan.'}</p>
+          <p>{!mag ? 'Enkel wie erbij was, mag stemmen.' : mijnStem ? 'Je stemde. Tik een andere speler aan om te wisselen.' : 'Tik de beste speler van de match aan.'}</p>
         </div>
         <span className="z-mvp-klok">
           <Icoon naam="klok" grootte={13} dikte={2.2} />
@@ -100,7 +105,7 @@ function Stemming({ w }) {
               type="button"
               className="z-mvp-speler"
               aria-pressed={gekozen}
-              disabled={zelf || bezig || mijnStem === undefined}
+              disabled={zelf || bezig || mijnStem === undefined || !mag}
               onClick={() => stem(s.id)}
               title={zelf ? 'Op jezelf stemmen kan niet' : undefined}
             >
@@ -114,6 +119,11 @@ function Stemming({ w }) {
         })}
       </div>
 
+      {!mag && (
+        <p className="z-mvp-fout" style={{ color: 'var(--z-tekst-3)' }}>
+          Je duidde voor deze wedstrijd niet aan dat je meespeelde of kwam kijken. Duid het de volgende keer aan in de opgave, dan stem je mee. 🙌
+        </p>
+      )}
       {fout && <p className="z-mvp-fout">{fout}</p>}
 
       <div className="z-mvp-voet">
