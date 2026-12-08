@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../../lib/supabase'
 import { Icoon } from '../../ui'
@@ -27,7 +27,12 @@ export default function Wrapped({ onSluit }) {
     return () => { actief = false }
   }, [])
 
-  const slides = useMemo(() => (cijfers ? slidesVoor(cijfers, { onSluit }) : []), [cijfers, onSluit])
+  // "Verder" na de feedback; de feedbackslide is nooit de laatste
+  const onVerder = useCallback(() => { setPauze(false); setIndex(i => i + 1) }, [])
+  const slides = useMemo(
+    () => (cijfers ? slidesVoor(cijfers, { onSluit, onVerder }) : []),
+    [cijfers, onSluit, onVerder],
+  )
   const slide = slides[index]
 
   // Voor beheer (Gebruik → Wrapped): wie keek, hoe vaak en tot waar

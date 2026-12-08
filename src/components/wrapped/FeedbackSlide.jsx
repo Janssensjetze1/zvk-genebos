@@ -12,7 +12,7 @@ const FAVORIETEN = [
   'Badges', 'Opgave', 'Hall of Fame', 'Fanshop', 'Meldingen',
 ]
 
-export default function FeedbackSlide({ onSluit }) {
+export default function FeedbackSlide({ onVerder }) {
   const { user } = useAuth()
   const [sterren, setSterren] = useState(0)
   const [favorieten, setFavorieten] = useState([])
@@ -54,7 +54,7 @@ export default function FeedbackSlide({ onSluit }) {
         <Later soort="pop"><div className="z-wr-emoji">🙌</div></Later>
         <h2 className="z-wr-titel z-wr-titel-m"><Woorden tekst="Merci, dat helpt!" vertraging={200} /></h2>
         <Later na={700}><p className="z-wr-tekst">Tot de volgende Wrapped, op het einde van het seizoen. Allez ZVK! 💙</p></Later>
-        <Later na={1100}><button type="button" className="z-wr-knop" onClick={onSluit}>Sluiten</button></Later>
+        <Later na={1100}><button type="button" className="z-wr-knop" onClick={onVerder}>Verder →</button></Later>
       </div>
     )
   }

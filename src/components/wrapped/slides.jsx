@@ -29,7 +29,7 @@ const dagTekst = iso => {
 
 const voornaam = naam => (naam ?? '').split(' ')[0]
 
-export function slidesVoor(c, { onSluit }) {
+export function slidesVoor(c, { onSluit, onVerder }) {
   const ik = c.ik ?? {}
   const m = maanden(c.start)
   const slides = []
@@ -246,7 +246,22 @@ export function slidesVoor(c, { onSluit }) {
   // 11. Feedback
   slides.push({
     id: 'feedback', thema: 'blauw', duur: null,
-    inhoud: <FeedbackSlide onSluit={onSluit} />,
+    inhoud: <FeedbackSlide onVerder={onVerder} />,
+  })
+
+  // 12. Afsluiter: fijne feestdagen
+  slides.push({
+    id: 'feestdagen', thema: 'kerst', duur: DUUR + 2000,
+    inhoud: (
+      <div className="z-wr-midden">
+        <Regen tekens={['❄️', '❄', '✦', '❄️']} aantal={30} />
+        <Later soort="pop"><div className="z-wr-emoji z-wr-boom">🎄</div></Later>
+        <h1 className="z-wr-titel"><Woorden tekst="Fijne" vertraging={500} /><br /><Woorden tekst="feestdagen!" vertraging={700} className="z-wr-accent" /></h1>
+        <Later na={1500}><p className="z-wr-tekst">En een gezond, sportief en vooral <b>doelpuntrijk 2027</b> ⚽🥂</p></Later>
+        <Later na={2400}><p className="z-wr-tekst z-wr-zacht">Van iedereen bij ZVK Genebos 💙</p></Later>
+        <Later na={3200}><button type="button" className="z-wr-knop" onClick={onSluit}>Sluiten</button></Later>
+      </div>
+    ),
   })
 
   return slides
