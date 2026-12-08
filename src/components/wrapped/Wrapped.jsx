@@ -30,6 +30,15 @@ export default function Wrapped({ onSluit }) {
   const slides = useMemo(() => (cijfers ? slidesVoor(cijfers, { onSluit }) : []), [cijfers, onSluit])
   const slide = slides[index]
 
+  // Voor beheer (Gebruik → Wrapped): wie keek, hoe vaak en tot waar
+  const gemeld = useRef(false)
+  useEffect(() => {
+    if (!slides.length) return
+    const nieuw = !gemeld.current
+    gemeld.current = true
+    supabase.rpc('wrapped_gezien', { p_slide: index + 1, p_slides: slides.length, p_nieuw: nieuw }).then(() => {})
+  }, [index, slides.length])
+
   function ga(stap) {
     setPauze(false)
     setIndex(i => Math.min(slides.length - 1, Math.max(0, i + stap)))

@@ -20,6 +20,7 @@ const ONDERDELEN = [
   { waarde: 'opgave', label: 'Opgave' },
   { waarde: 'pronostiek', label: 'Pronostiek' },
   { waarde: 'badges', label: 'Badges' },
+  { waarde: 'wrapped', label: 'Wrapped' },
 ]
 
 // Niet elk profiel heeft een display_name: val terug op de spelersfiche of het e-mailadres
@@ -81,7 +82,9 @@ function useGebruikData(seizoenId) {
       veilig(supabase.from('match_players').select('player_id, match_id, match:match_id(season_id, home_score, away_score, home_team:home_team_id(is_zvk), away_team:away_team_id(is_zvk))')),
       veilig(supabase.from('player_badges').select('player_id, badge_id')),
       veilig(supabase.from('app_bezoeken').select('user_id, dag').gte('dag', sinds)),
-    ]).then(([profielen, push, reacties, opgaves, voorspellingen, feedback, meldingen, gelezen, wedstrijden, prono, goals, matchPlayers, handBadges, bezoeken]) => {
+      veilig(supabase.from('wrapped_bekeken').select('*')),
+      veilig(supabase.from('wrapped_feedback').select('user_id, sterren')),
+    ]).then(([profielen, push, reacties, opgaves, voorspellingen, feedback, meldingen, gelezen, wedstrijden, prono, goals, matchPlayers, handBadges, bezoeken, wrapped, wrappedFeedback]) => {
       if (!levend) return
       setData({
         nu: Date.now(),
@@ -101,6 +104,8 @@ function useGebruikData(seizoenId) {
         handBadges: handBadges.data ?? [],
         bezoeken: bezoeken.data ?? [],
         bezoekenBeschikbaar: !bezoeken.error,
+        wrapped: wrapped.data ?? [],
+        wrappedFeedback: wrappedFeedback.data ?? [],
       })
     })
     return () => { levend = false }
@@ -191,6 +196,7 @@ export default function TabGebruik() {
       {onderdeel === 'opgave' && <OpgavePerMatch data={data} leden={leden} />}
       {onderdeel === 'pronostiek' && <Pronostiek leden={leden} />}
       {onderdeel === 'badges' && <Badges leden={leden} />}
+      {onderdeel === 'wrapped' && <WrappedGezien data={data} leden={leden} />}
     </div>
   )
 }
@@ -648,6 +654,75 @@ function Pronostiek({ leden }) {
         <Blok titel="Deed nog nooit mee" meta={`${zonder.length} leden`}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
             {zonder.map(l => <Chip key={l.id}>{l.naam}</Chip>)}
+          </div>
+        </Blok>
+      )}
+    </div>
+  )
+}
+
+// ─── Wrapped ─────────────────────────────────────────────────────────────────
+
+// Wie ZVK-Wrapped opende (tabel wrapped_bekeken, zie supabase/migrations/
+// wrapped_bekeken.sql), tot welke slide, en wie feedback gaf
+function WrappedGezien({ data, leden }) {
+  const { nu } = data
+  const perLid = Object.fromEntries(data.wrapped.map(w => [w.user_id, w]))
+  const feedback = Object.fromEntries(data.wrappedFeedback.map(f => [f.user_id, f]))
+  const gezien = leden
+    .filter(l => perLid[l.id])
+    .map(l => ({ lid: l, w: perLid[l.id], f: feedback[l.id] }))
+    .sort((a, b) => b.w.laatst_at.localeCompare(a.w.laatst_at))
+  const nietGezien = leden.filter(l => !perLid[l.id])
+  const totEinde = gezien.filter(g => g.w.verste_slide >= g.w.slides).length
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div className="z-raster" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(128px, 1fr))' }}>
+        <Stat label="Bekeken" waarde={gezien.length} voet={`${Math.round((gezien.length / Math.max(leden.length, 1)) * 100)}% van de leden`} />
+        <Stat label="Tot het einde" waarde={totEinde} voet={gezien.length ? `${Math.round((totEinde / gezien.length) * 100)}% van wie keek` : 'nog niemand'} />
+        <Stat label="Feedback" waarde={Object.keys(feedback).length} voet="antwoorden op de laatste slide" />
+        <Stat label="Keer geopend" waarde={data.wrapped.reduce((s, w) => s + w.keer, 0)} voet="samen" />
+      </div>
+
+      <Blok titel="Wie keek al" meta={`${gezien.length} van ${leden.length} leden`}>
+        <div className="z-kaart" style={{ overflowX: 'auto' }}>
+          {gezien.length === 0 ? <LeegKaart>Nog niemand opende ZVK-Wrapped.</LeegKaart> : (
+            <table className="z-tabel z-gebruik">
+              <thead>
+                <tr>
+                  <th className="links">Lid</th>
+                  <th title="Tot welke slide">Gekomen tot</th>
+                  <th>Keer</th>
+                  <th>Feedback</th>
+                  <th>Laatst</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gezien.map(({ lid, w, f }) => {
+                  const klaar = w.verste_slide >= w.slides
+                  return (
+                    <tr key={lid.id}>
+                      <td className="links"><Naam lid={lid} /></td>
+                      <td style={{ color: klaar ? 'var(--z-winst)' : 'var(--z-tekst-2)', fontWeight: klaar ? 700 : 500, whiteSpace: 'nowrap' }}>
+                        {klaar ? 'Einde ✓' : `${w.verste_slide} / ${w.slides}`}
+                      </td>
+                      <td>{w.keer}</td>
+                      <td>{f ? (f.sterren ? <span style={{ color: 'var(--z-goud)' }}>{'★'.repeat(f.sterren)}</span> : '✓') : <Leeg />}</td>
+                      <td style={{ whiteSpace: 'nowrap', color: 'var(--z-tekst-3)' }}>{sindsTekst(w.laatst_at, nu)}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </Blok>
+
+      {nietGezien.length > 0 && (
+        <Blok titel="Nog niet bekeken" meta={`${nietGezien.length} leden`}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            {nietGezien.map(l => <Chip key={l.id}>{l.naam}</Chip>)}
           </div>
         </Blok>
       )}
