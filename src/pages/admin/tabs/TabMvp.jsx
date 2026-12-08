@@ -109,71 +109,25 @@ function useAnalyse(data) {
     // Per stemmer: hoe vaak, hoe vaak juist, hoe snel
     const perStemmer = {}
     for (const s of stemmen) {
-      const p = (perStemmer[s.user_id] ??= { ...lidVan(s.user_id), n: 0, juist: 0, tijden: [], zelf: 0, gewijzigd: 0 })
+      const p = (perStemmer[s.user_id] ??= { ...lidVan(s.user_id), n: 0, juist: 0, tijden: [] })
       p.n++
       if (mvpVan[s.match_id]?.has(String(s.player_id))) p.juist++
       p.tijden.push(new Date(s.created_at).getTime() - aftrapVan[s.match_id])
-      if (p.playerId && String(p.playerId) === String(s.player_id)) p.zelf++
-      if (s.updated_at && new Date(s.updated_at) - new Date(s.created_at) > 5000) p.gewijzigd++
     }
     const stemmers = Object.values(perStemmer).map(p => {
       const t = [...p.tijden].sort((a, b) => a - b)
       return { ...p, mediaan: t[Math.floor(t.length / 2)] }
     })
 
-    // Vaste koppels: wie stemt meermaals op dezelfde
-    const koppelTel = {}
-    for (const s of stemmen) {
-      const k = `${s.user_id}|${s.player_id}`
-      koppelTel[k] = (koppelTel[k] ?? 0) + 1
-    }
-    const koppels = Object.entries(koppelTel)
-      .map(([k, n]) => {
-        const [u, p] = k.split('|')
-        return { van: lidVan(u), naar: spelerVan(p), n, van_n: perStemmer[u]?.n ?? n }
-      })
-      .filter(k => k.n >= 2)
-      .sort((a, b) => b.n - a.n || a.van.naam.localeCompare(b.van.naam))
-
-    // Wederzijds: A stemt op B en B (als lid) stemt op A
-    const lidVanSpeler = {}
-    for (const l of Object.values(lid)) if (l.playerId) lidVanSpeler[l.playerId] = l
-    const wederzijds = []
-    const gezien = new Set()
-    for (const k of Object.keys(koppelTel)) {
-      const [u, p] = k.split('|')
-      const a = lid[u]
-      const b = lidVanSpeler[p]
-      if (!a?.playerId || !b || a.id === b.id) continue
-      const terug = koppelTel[`${b.id}|${a.playerId}`]
-      if (!terug) continue
-      const sleutel = [a.id, b.id].sort().join('|')
-      if (gezien.has(sleutel)) continue
-      gezien.add(sleutel)
-      wederzijds.push({ a: spelerVan(a.playerId), b: spelerVan(p), n: koppelTel[k] + terug })
-    }
-    wederzijds.sort((x, y) => y.n - x.n)
-
-    // Eensgezind of nipt
-    const metMarge = wedstrijden.filter(w => w.stemmen.length >= 3).map(w => {
-      const [eerste, tweede] = w.rangschikking
-      return { w, aandeel: procent(eerste[1], w.stemmen.length), marge: eerste[1] - (tweede?.[1] ?? 0) }
-    })
-    const eensgezind = [...metMarge].sort((a, b) => b.aandeel - a.aandeel)[0] ?? null
-    const nipt = [...metMarge].sort((a, b) => a.marge - b.marge || b.w.stemmen.length - a.w.stemmen.length)[0] ?? null
-
     // Spelers die meespeelden maar nog nooit een stem kregen
     const gespeeld = new Set(data.matches.flatMap(m => (m.match_players ?? []).map(mp => String(mp.player_id))))
     const nooit = [...gespeeld].filter(id => !ontvangen[id]).map(spelerVan).sort((a, b) => a.naam.localeCompare(b.naam))
 
     return {
-      lidVan, spelerVan, wedstrijden, stemmen, ontvangers, koppels, wederzijds, eensgezind, nipt, nooit,
+      lidVan, spelerVan, wedstrijden, stemmen, ontvangers, nooit,
       stemmers,
-      voorspellers: stemmers.filter(s => s.n >= 2).sort((a, b) => b.juist / b.n - a.juist / a.n || b.n - a.n),
       trouw: [...stemmers].sort((a, b) => b.n - a.n || a.naam.localeCompare(b.naam)),
       snelst: stemmers.filter(s => s.mediaan != null).sort((a, b) => a.mediaan - b.mediaan),
-      zelf: stemmers.filter(s => s.zelf > 0).sort((a, b) => b.zelf - a.zelf),
-      twijfelaars: stemmers.filter(s => s.gewijzigd > 0).sort((a, b) => b.gewijzigd - a.gewijzigd),
     }
   }, [data])
 }
@@ -219,7 +173,6 @@ function Inzichten({ a }) {
   const totaal = a.stemmen.length
   const gemOpkomst = Math.round(totaal / a.wedstrijden.length * 10) / 10
   const juist = a.stemmers.reduce((s, p) => s + p.juist, 0)
-  const topVoorspeller = a.voorspellers[0]
   const snelste = a.snelst[0]
 
   return (
@@ -232,29 +185,6 @@ function Inzichten({ a }) {
       </div>
 
       <div className="z-raster" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', alignItems: 'start' }}>
-        {topVoorspeller && topVoorspeller.juist > 0 && (
-          <Uitschieter
-            emoji="🔮" titel="Waarzegger"
-            persoon={topVoorspeller}
-            tekst={`Koos ${topVoorspeller.juist} van de ${topVoorspeller.n} keer de latere MVP`}
-          />
-        )}
-        {a.eensgezind && (
-          <Uitschieter
-            emoji="🤝" titel="Meest eensgezind"
-            persoon={a.spelerVan(a.eensgezind.w.rangschikking[0][0])}
-            tekst={`${a.eensgezind.aandeel}% van de stemmen tegen ${a.eensgezind.w.tegen} (${kortDatum(a.eensgezind.w.date)})`}
-          />
-        )}
-        {a.nipt && a.nipt !== a.eensgezind && (
-          <Uitschieter
-            emoji="⚖️" titel="Nipste stemming"
-            persoon={a.spelerVan(a.nipt.w.rangschikking[0][0])}
-            tekst={a.nipt.marge === 0
-              ? `Gelijkstand tegen ${a.nipt.w.tegen} (${kortDatum(a.nipt.w.date)})`
-              : `Won met ${a.nipt.marge} stem verschil tegen ${a.nipt.w.tegen}`}
-          />
-        )}
         {snelste && (
           <Uitschieter
             emoji="⚡" titel="Snelste stemmer"
@@ -271,68 +201,6 @@ function Inzichten({ a }) {
 
         <Blok titel="Trouwste stemmers" meta={`van ${a.wedstrijden.length} wedstrijd${a.wedstrijden.length === 1 ? '' : 'en'}`}>
           <Balken rijen={a.trouw.map(s => ({ ...s, rechts: s.n }))} max={a.wedstrijden.length} />
-        </Blok>
-
-        <Blok titel="Vaste koppels" meta="meermaals op dezelfde">
-          <Lijst leeg="Nog niemand stemde twee keer op dezelfde speler.">
-            {a.koppels.map(k => (
-              <Rij key={`${k.van.id}-${k.naar.id}`}>
-                <Koppel van={k.van} naar={k.naar} />
-                <Chip toon={k.n === k.van_n ? 'blauw' : undefined} style={{ marginLeft: 'auto', flexShrink: 0 }}>
-                  {k.n === k.van_n ? `altijd (${k.n}×)` : `${k.n}×`}
-                </Chip>
-              </Rij>
-            ))}
-          </Lijst>
-        </Blok>
-
-        <Blok titel="Wederzijdse fans" meta="stemmen op elkaar">
-          <Lijst leeg="Nog geen spelers die op elkaar stemden.">
-            {a.wederzijds.map(w => (
-              <Rij key={`${w.a.id}-${w.b.id}`}>
-                <Koppel van={w.a} naar={w.b} pijl="⇄" />
-                <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'var(--z-tekst-4)', whiteSpace: 'nowrap' }}>{w.n} stemmen</span>
-              </Rij>
-            ))}
-          </Lijst>
-        </Blok>
-
-        <Blok titel="Waarzeggers" meta="stemden op de latere MVP">
-          <Lijst leeg="Nog te weinig stemmen.">
-            {a.voorspellers.map(s => (
-              <Rij key={s.id}>
-                <Persoon p={s} />
-                <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'var(--z-tekst-3)', whiteSpace: 'nowrap' }}>
-                  <b style={{ color: 'var(--z-tekst)' }}>{s.juist}/{s.n}</b> · {procent(s.juist, s.n)}%
-                </span>
-              </Rij>
-            ))}
-          </Lijst>
-        </Blok>
-
-        <Blok titel="Opvallend">
-          <Lijst leeg="Niets opvallends (nog).">
-            {a.zelf.map(s => (
-              <Rij key={`z-${s.id}`}>
-                <Persoon p={s} />
-                <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'var(--z-tekst-3)', whiteSpace: 'nowrap' }}>🪞 stemde {s.zelf}× op zichzelf</span>
-              </Rij>
-            ))}
-            {a.twijfelaars.map(s => (
-              <Rij key={`t-${s.id}`}>
-                <Persoon p={s} />
-                <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'var(--z-tekst-3)', whiteSpace: 'nowrap' }}>🔄 {s.gewijzigd}× van mening veranderd</span>
-              </Rij>
-            ))}
-            {a.nooit.length > 0 && (
-              <div style={{ padding: '10px 16px' }}>
-                <div style={{ fontSize: '12px', color: 'var(--z-tekst-4)', marginBottom: '8px' }}>🫥 Speelden mee, nog nooit een stem</div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                  {a.nooit.map(s => <Chip key={s.id}>{s.naam}</Chip>)}
-                </div>
-              </div>
-            )}
-          </Lijst>
         </Blok>
       </div>
     </>
@@ -439,16 +307,6 @@ function Persoon({ p, grootte = 26 }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
       <Avatar naam={p.naam} foto={p.foto} grootte={grootte} />
       <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--z-tekst)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.naam}</span>
-    </div>
-  )
-}
-
-function Koppel({ van, naar, pijl = '→' }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-      <Persoon p={van} grootte={24} />
-      <span style={{ color: 'var(--z-tekst-4)', flexShrink: 0 }}>{pijl}</span>
-      <Persoon p={naar} grootte={24} />
     </div>
   )
 }
