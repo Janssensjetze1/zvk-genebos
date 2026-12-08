@@ -195,7 +195,22 @@ export function slidesVoor(c, { onSluit }) {
     ),
   })
 
-  // 9. Feedback
+  // 9. Wordt vervolgd: aan het einde van het seizoen komt er een nieuwe
+  slides.push({
+    id: 'vervolg', thema: 'regenboog', duur: DUUR + 500,
+    inhoud: (
+      <div className="z-wr-midden">
+        <Regen tekens={['🎬', '🍿', '✨', '⚽']} aantal={16} />
+        <Later soort="pop"><div className="z-wr-emoji">🎬</div></Later>
+        <p className="z-wr-klein"><Woorden tekst="Dit was nog maar de trailer…" vertraging={300} /></p>
+        <h2 className="z-wr-titel z-wr-titel-m"><Woorden tekst="Wordt vervolgd!" vertraging={900} /></h2>
+        <Later na={1500}><p className="z-wr-tekst">Op het einde van het seizoen komt er een <b>nieuwe ZVK-Wrapped</b>, met het hele seizoen erin.</p></Later>
+        <Later na={2400}><p className="z-wr-tekst z-wr-zacht">Blijf voorspellen, stemmen en supporteren. Misschien sta jij er dan in de spotlight 🌟</p></Later>
+      </div>
+    ),
+  })
+
+  // 10. Feedback
   slides.push({
     id: 'feedback', thema: 'blauw', duur: null,
     inhoud: <FeedbackSlide onSluit={onSluit} />,

@@ -53,7 +53,7 @@ export default function FeedbackSlide({ onSluit }) {
         <Regen tekens={['🎉', '💙', '⚽', '✨']} aantal={26} />
         <Later soort="pop"><div className="z-wr-emoji">🙌</div></Later>
         <h2 className="z-wr-titel z-wr-titel-m"><Woorden tekst="Merci, dat helpt!" vertraging={200} /></h2>
-        <Later na={700}><p className="z-wr-tekst">Op naar het volgende halfjaar. Allez ZVK! 💙</p></Later>
+        <Later na={700}><p className="z-wr-tekst">Tot de volgende Wrapped, op het einde van het seizoen. Allez ZVK! 💙</p></Later>
         <Later na={1100}><button type="button" className="z-wr-knop" onClick={onSluit}>Sluiten</button></Later>
       </div>
     )
