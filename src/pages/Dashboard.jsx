@@ -8,6 +8,7 @@ import Ranglijst from '../components/Ranglijst'
 import VolgendeWedstrijdKaart from '../components/VolgendeWedstrijdKaart'
 import VorigeWedstrijdKaart from '../components/VorigeWedstrijdKaart'
 import FanshopBlok from '../components/FanshopBlok'
+import WrappedKaart from '../components/WrappedKaart'
 import { hoofdletter, LegeStaat, PaginaKop, Sectie, Stat } from '../ui'
 
 export default function Dashboard() {
@@ -158,6 +159,7 @@ export default function Dashboard() {
 
         {/* Rechts: persoonlijk en de ranglijsten */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', minWidth: 0 }}>
+          <WrappedKaart pad="/wrapped" />
           <FanshopBlok pad="/fanshop" />
 
           {profile?.player_id && (

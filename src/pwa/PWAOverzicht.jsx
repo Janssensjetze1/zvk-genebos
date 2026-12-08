@@ -8,6 +8,7 @@ import VorigeWedstrijdKaart from '../components/VorigeWedstrijdKaart'
 import WedstrijdenPerDag from '../components/WedstrijdenPerDag'
 import Ranglijst from '../components/Ranglijst'
 import FanshopBlok from '../components/FanshopBlok'
+import WrappedKaart from '../components/WrappedKaart'
 import { LegeStaat, Sectie, Stat } from '../ui'
 
 // Tab Overzicht op het startscherm van de app: hetzelfde als het
@@ -57,6 +58,8 @@ export default function PWAOverzicht({ wedstrijden }) {
 
   return (
     <>
+      <WrappedKaart pad="/app/wrapped" />
+
       <Sectie titel="Volgende wedstrijd">
         {volgende ? (
           <VolgendeWedstrijdKaart wedstrijd={volgende} variant="pwa">

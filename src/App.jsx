@@ -24,6 +24,7 @@ import GoudenJaar from './pages/GoudenJaar'
 import FanshopPagina from './pages/FanshopPagina'
 import HallOfFamePagina from './pages/HallOfFamePagina'
 import MobileGate from './pages/MobileGate'
+import WrappedPagina from './pages/WrappedPagina'
 
 // PWA pagina's
 import PWAWedstrijden from './pwa/PWAWedstrijden'
@@ -124,6 +125,9 @@ function AppRoutes() {
             <PWALayout><PWAHallOfFame /></PWALayout>
           </ProtectedRoute>
         } />
+        <Route path="/app/wrapped" element={
+          <ProtectedRoute><WrappedPagina terug="/app" /></ProtectedRoute>
+        } />
         <Route path="/app/feedback" element={
           <ProtectedRoute>
             <PWALayout><PWAFeedback /></PWALayout>
@@ -190,6 +194,9 @@ function AppRoutes() {
       } />
       <Route path="/badges" element={
         <ProtectedRoute><Layout><Badges /></Layout></ProtectedRoute>
+      } />
+      <Route path="/wrapped" element={
+        <ProtectedRoute><WrappedPagina terug="/" /></ProtectedRoute>
       } />
       <Route path="/hall-of-fame" element={
         <ProtectedRoute><Layout><HallOfFamePagina /></Layout></ProtectedRoute>

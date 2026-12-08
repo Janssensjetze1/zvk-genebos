@@ -11,6 +11,7 @@ import TabDatabase from './tabs/TabDatabase'
 import TabFanshop from './tabs/TabFanshop'
 import TabBeker from './tabs/TabBeker'
 import TabMvp from './tabs/TabMvp'
+import TabWrappedFeedback from './tabs/TabWrappedFeedback'
 
 // Rendert één onderdeel van het beheer; de lijst staat in ./onderdelenLijst.js
 
@@ -25,6 +26,7 @@ export function OnderdeelInhoud({ id, tellers }) {
     case 'quotes': return <TabQuotes />
     case 'gebruik': return <TabGebruik />
     case 'mvp': return <TabMvp />
+    case 'wrapped-feedback': return <TabWrappedFeedback />
     case 'database': return <TabDatabase />
     case 'beker': return <TabBeker />
     case 'fanshop': return <TabFanshop onGewijzigd={tellers?.herlaad} />
