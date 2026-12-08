@@ -817,7 +817,9 @@ html:has(.z-auth) body { background: #0c1a3d; overscroll-behavior-y: none; }
   right: 0;
   bottom: 0;
   z-index: 60;
-  padding: 10px 16px calc(env(safe-area-inset-bottom) + 20px);
+  /* Vaste 20px, zonder safe-area-inset-bottom: zo zweeft de pil even laag
+     als voor viewport-fit=cover (nodig voor de blauwe statusbalk) */
+  padding: 10px 16px 20px;
   pointer-events: none;
 }
 .z-pilnav-balk {
