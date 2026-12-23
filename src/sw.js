@@ -1,8 +1,23 @@
 import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching'
+import { ONDERHOUD } from './onderhoud'
 
 // Workbox injects the precache manifest here at build time
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
+
+// Bij onderhoud meteen overnemen en open schermen herladen, zodat niemand op
+// een oude versie blijft hangen die de database niet meer bereikt
+if (ONDERHOUD) {
+  self.addEventListener('install', () => self.skipWaiting())
+  self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+      await self.clients.claim()
+      const vensters = await self.clients.matchAll({ type: 'window' })
+      // Niet op wachten: het herladen wacht zelf tot deze activatie klaar is
+      vensters.forEach(v => { v.navigate(v.url).catch(() => {}) })
+    })())
+  })
+}
 
 // ── Push notificaties ─────────────────────────────────────────────────────────
 self.addEventListener('push', event => {
